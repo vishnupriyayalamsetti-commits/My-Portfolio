@@ -1,0 +1,215 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  
+  --animate-spin-slow: spin 20s linear infinite;
+  
+  --bg-dark-accent: #0f172a; /* Slate 900 */
+}
+
+/* Clean Minimalism Design Markers */
+:root {
+  --primary: #2563eb;
+  --secondary: #1e293b;
+  --accent: #3b82f6;
+  --bg: #f8fafc;
+  --text: #0f172a;
+  --muted: #64748b;
+  --white: #ffffff;
+}
+
+.dark {
+  --primary: #3b82f6;
+  --secondary: #0f172a;
+  --accent: #60a5fa;
+  --bg: #090d16;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --white: #1e293b;
+}
+
+/* Custom CSS Base Overrides */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+}
+
+/* Clean Minimalism Global Overrides */
+.rounded-2xl, .rounded-3xl, .rounded-xl {
+  border-radius: 6px !important;
+}
+
+/* Layout headers styled with the left border accent */
+.text-center.mb-16 {
+  text-align: left !important;
+  margin-bottom: 2.5rem !important;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+  padding-bottom: 1rem;
+}
+
+.text-center.mb-16 h2 {
+  font-size: 0.7rem !important;
+  text-transform: uppercase !important;
+  color: var(--muted) !important;
+  letter-spacing: 0.1em !important;
+  margin-bottom: 0.25rem !important;
+  display: block;
+  font-weight: 700 !important;
+  border-left: 3px solid var(--primary) !important;
+  padding-left: 0.5rem !important;
+  text-align: left !important;
+}
+
+.text-center.mb-16 h3 {
+  font-size: 1.75rem !important;
+  font-weight: 800 !important;
+  color: var(--secondary) !important;
+  line-height: 1.2;
+  margin-top: 0.5rem;
+  text-align: left !important;
+}
+
+.dark .text-center.mb-16 h3 {
+  color: #ffffff !important;
+}
+
+.text-center.mb-16 .w-12 {
+  display: none !important; /* Hide original underline divider for ultra-minimal look */
+}
+
+/* Project and experience cards styling */
+[id^="project-card-"], #about-education-column [id^="edu-card-"], #intro-card, #goals-card, [id^="cert-card-"], #contact-form-card {
+  border: 1px solid rgba(226, 232, 240, 0.8) !important;
+  border-radius: 8px !important;
+  background-color: #ffffff !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important;
+  padding: 1.5rem !important;
+}
+
+.dark [id^="project-card-"], .dark #about-education-column [id^="edu-card-"], .dark #intro-card, .dark #goals-card, .dark [id^="cert-card-"], .dark #contact-form-card {
+  border: 1px solid rgba(51, 65, 85, 0.4) !important;
+  background-color: #1e293b !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Left vertical accent bar for project showcase cards */
+[id^="project-card-"] {
+  border-left: 4px solid var(--primary) !important;
+}
+
+/* Custom badges */
+.bg-blue-100\/80, .bg-indigo-100\/80, .bg-cyan-100\/80, .bg-emerald-500\/10, .bg-blue-500\/10, .bg-blue-50, .bg-emerald-50, .bg-red-50 {
+  background-color: #eff6ff !important;
+  color: #2563eb !important;
+  font-weight: 600 !important;
+  border-radius: 4px !important;
+  border: 1px solid rgba(37, 99, 235, 0.1) !important;
+}
+
+.dark .bg-blue-900\/30, .dark .bg-indigo-900\/30, .dark .bg-cyan-900\/30, .dark .bg-emerald-500\/10, .dark .bg-blue-500\/10, .dark .bg-red-950\/40 {
+  background-color: rgba(59, 130, 246, 0.1) !important;
+  color: #60a5fa !important;
+  border: 1px solid rgba(96, 165, 250, 0.2) !important;
+}
+
+/* Custom form elements */
+#contact input, #contact textarea {
+  background-color: #f1f5f9 !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 4px !important;
+  padding: 0.5rem 0.75rem !important;
+  font-size: 0.8rem !important;
+  color: #0f172a !important;
+}
+
+.dark #contact input, .dark #contact textarea {
+  background-color: #0f172a !important;
+  border: 1px solid #334155 !important;
+  color: #f8fafc !important;
+}
+
+/* Button override to flat professional minimalism */
+.bg-gradient-to-r.from-blue-600.to-indigo-600, .bg-blue-600, [id^="contact-form-submit-btn"] {
+  background: var(--primary) !important;
+  background-image: none !important;
+  border-radius: 4px !important;
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.75rem 1.25rem !important;
+  border: none !important;
+}
+
+.bg-gradient-to-r.from-blue-600.to-indigo-600:hover, .bg-blue-600:hover, [id^="contact-form-submit-btn"]:hover {
+  background: #1d4ed8 !important;
+}
+
+/* Custom scrollbar styling for professional UI aesthetics */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: #020617;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.2);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.4);
+}
+
+/* Floating custom spin-slow utility */
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 24s linear infinite;
+}
+
+/* Profile frame subtle pulsing gradient overlay */
+@keyframes pulse-subtle {
+  0%, 100% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.02);
+  }
+}
+
+.animate-pulse-subtle {
+  animation: pulse-subtle 4s ease-in-out infinite;
+}
+
