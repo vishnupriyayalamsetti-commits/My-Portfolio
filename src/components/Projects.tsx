@@ -1,118 +1,15 @@
 import React, { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { Github, ExternalLink, Leaf, Cpu, Eye, EyeOff, Code, ChevronRight, Activity, Heart, Award, UploadCloud, Trash2, Check, FileText, AlertCircle, ShieldCheck } from "lucide-react";
+import { Github, Leaf, Cpu, Eye, EyeOff, Code, Activity, Heart, Award, ExternalLink, Crown, Briefcase, Palette } from "lucide-react";
 import { projectsList } from "../data";
 
 interface ProjectsProps {
   darkMode: boolean;
 }
 
-interface UploadedProof {
-  fileName: string;
-  fileSize: string;
-  dataUrl?: string;
-  uploadedAt: string;
-}
-
 export default function Projects({ darkMode }: ProjectsProps) {
   // Track which projects have their "case studies" expanded
   const [expandedProj, setExpandedProj] = useState<string | null>(null);
-
-  // Track open verify trays
-  const [activeVerifyTray, setActiveVerifyTray] = useState<string | null>(null);
-  
-  // Track simulation upload progress
-  const [uploadProgress, setUploadProgress] = useState<number>(0);
-  const [uploadingId, setUploadingId] = useState<string | null>(null);
-  const [dragOverId, setDragOverId] = useState<string | null>(null);
-
-  // Load proofs from localStorage on init
-  const [proofs, setProofs] = useState<Record<string, UploadedProof>>(() => {
-    try {
-      const saved = localStorage.getItem("project_verification_proofs");
-      return saved ? JSON.parse(saved) : {};
-    } catch {
-      return {};
-    }
-  });
-
-  const saveProofs = (newProofs: Record<string, UploadedProof>) => {
-    setProofs(newProofs);
-    try {
-      localStorage.setItem("project_verification_proofs", JSON.stringify(newProofs));
-    } catch (e) {
-      console.warn("Storage quota exceeded, keeping in-memory only", e);
-    }
-  };
-
-  const handleFileUpload = (projectId: string, file: File) => {
-    if (!file) return;
-
-    // Start simulation
-    setUploadingId(projectId);
-    setUploadProgress(10);
-    const interval = setInterval(() => {
-      setUploadProgress((prev) => {
-        if (prev >= 100) {
-          clearInterval(interval);
-          return 100;
-        }
-        return prev + 25;
-      });
-    }, 150);
-
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const dataUrl = e.target?.result as string;
-      setTimeout(() => {
-        const updated = {
-          ...proofs,
-          [projectId]: {
-            fileName: file.name,
-            fileSize: (file.size / 1024).toFixed(1) + " KB",
-            dataUrl: dataUrl,
-            uploadedAt: new Date().toLocaleDateString(),
-          }
-        };
-        saveProofs(updated);
-        setUploadingId(null);
-        setUploadProgress(0);
-      }, 700);
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const removeProof = (projectId: string) => {
-    const updated = { ...proofs };
-    delete updated[projectId];
-    saveProofs(updated);
-  };
-
-  const handleDragOver = (e: React.DragEvent, projectId: string) => {
-    e.preventDefault();
-    setDragOverId(projectId);
-  };
-
-  const handleDragLeave = (e: React.DragEvent) => {
-    e.preventDefault();
-    setDragOverId(null);
-  };
-
-  const handleDrop = (e: React.DragEvent, projectId: string) => {
-    e.preventDefault();
-    setDragOverId(null);
-    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      handleFileUpload(projectId, e.dataTransfer.files[0]);
-    }
-  };
-
-  const toggleVerifyTray = (projectId: string) => {
-    if (activeVerifyTray === projectId) {
-      setActiveVerifyTray(null);
-    } else {
-      setActiveVerifyTray(projectId);
-    }
-  };
 
   const getProjectIcon = (imgKey: string) => {
     switch (imgKey) {
@@ -124,6 +21,12 @@ export default function Projects({ darkMode }: ProjectsProps) {
         return <Heart className="w-8 h-8 text-rose-500 fill-rose-500" />;
       case "intern-ai":
         return <Award className="w-8 h-8 text-purple-500" />;
+      case "case-craft":
+        return <Palette className="w-8 h-8 text-orange-500" />;
+      case "velvet-crown":
+        return <Crown className="w-8 h-8 text-amber-500" />;
+      case "career-launch":
+        return <Briefcase className="w-8 h-8 text-indigo-500" />;
       default:
         return <Code className="w-8 h-8 text-indigo-500" />;
     }
@@ -139,6 +42,12 @@ export default function Projects({ darkMode }: ProjectsProps) {
         return "from-rose-500/10 to-red-500/10 hover:shadow-rose-500/5";
       case "intern-ai":
         return "from-purple-500/10 to-indigo-500/10 hover:shadow-purple-500/5";
+      case "case-craft":
+        return "from-orange-500/10 to-amber-500/10 hover:shadow-orange-500/5";
+      case "velvet-crown":
+        return "from-amber-500/10 to-yellow-500/10 hover:shadow-amber-500/5";
+      case "career-launch":
+        return "from-indigo-500/10 to-blue-500/10 hover:shadow-indigo-500/5";
       default:
         return "from-indigo-500/10 to-blue-500/10 hover:shadow-indigo-500/5";
     }
@@ -176,7 +85,7 @@ export default function Projects({ darkMode }: ProjectsProps) {
         </div>
 
         {/* Projects Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8" id="projects-grid">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="projects-grid">
           {projectsList.map((project, idx) => {
             const isExpanded = expandedProj === project.id;
             const cardBgGradient = getProjectGradients(project.image || "");
@@ -188,17 +97,17 @@ export default function Projects({ darkMode }: ProjectsProps) {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-100px" }}
                 transition={{ duration: 0.6, delay: idx * 0.15 }}
-                onDragOver={(e) => handleDragOver(e, project.id)}
-                onDragLeave={handleDragLeave}
-                onDrop={(e) => handleDrop(e, project.id)}
-                className={`flex flex-col relative rounded-3xl border overflow-hidden transition-all shadow-sm hover:shadow-lg ${
-                  dragOverId === project.id
-                    ? "border-blue-550 ring-2 ring-blue-500/20"
-                    : darkMode
-                    ? "bg-slate-950 border-slate-800"
-                    : "bg-slate-50 border-slate-200"
+                className={`flex flex-col relative rounded-3xl border overflow-hidden transition-all shadow-sm hover:shadow-lg cursor-pointer group hover:border-blue-500/50 ${
+                  darkMode
+                    ? "bg-slate-950 border-slate-800 hover:bg-slate-900/40"
+                    : "bg-slate-50 border-slate-200 hover:bg-white"
                 }`}
                 id={`project-card-${project.id}`}
+                onClick={() => {
+                  if (project.githubUrl) {
+                    window.open(project.githubUrl, "_blank", "noopener,noreferrer");
+                  }
+                }}
               >
                 {/* Decorative Visual Top Cap representing project category */}
                 <div className={`h-2.5 bg-gradient-to-r ${
@@ -208,6 +117,12 @@ export default function Projects({ darkMode }: ProjectsProps) {
                     ? "from-rose-500 to-red-400"
                     : project.image === "intern-ai"
                     ? "from-purple-500 to-indigo-400"
+                    : project.image === "case-craft"
+                    ? "from-orange-500 to-amber-450"
+                    : project.image === "velvet-crown"
+                    ? "from-amber-500 to-yellow-450"
+                    : project.image === "career-launch"
+                    ? "from-indigo-500 to-purple-450"
                     : "from-blue-500 to-cyan-400"
                 }`} />
 
@@ -220,34 +135,40 @@ export default function Projects({ darkMode }: ProjectsProps) {
                       </div>
 
                       <div id={`project-meta-titles-${project.id}`}>
-                        {proofs[project.id] ? (
-                          <span className="inline-flex items-center gap-1 text-[10px] uppercase font-bold tracking-wider mb-1 px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
-                            <ShieldCheck className="w-3 h-3 text-emerald-500 fill-emerald-500/10" />
-                            Proof Verified ✓
-                          </span>
-                        ) : (
-                          <span className={`inline-flex items-center gap-1 text-[10px] uppercase font-bold tracking-wider mb-1 px-2 py-0.5 rounded ${
-                            project.image === "plantation"
-                              ? "bg-emerald-500/10 text-emerald-500"
-                              : project.image === "blood"
-                              ? "bg-rose-500/10 text-rose-500"
-                              : project.image === "intern-ai"
-                              ? "bg-purple-500/10 text-purple-500"
-                              : "bg-blue-500/10 text-blue-500"
-                          }`}>
-                            {project.image === "plantation"
-                              ? "Web & Ecology"
-                              : project.image === "blood"
-                              ? "Web & Healthcare"
-                              : project.image === "intern-ai"
-                              ? "AI / ML Internship"
-                              : "IoT & Embedded"}
-                          </span>
-                        )}
-                        <h4 className={`font-sans font-bold text-lg sm:text-xl tracking-tight leading-snug hover:text-blue-500 transition-colors ${
+                        <span className={`inline-flex items-center gap-1 text-[10px] uppercase font-bold tracking-wider mb-1 px-2 py-0.5 rounded ${
+                          project.image === "plantation"
+                            ? "bg-emerald-500/10 text-emerald-500"
+                            : project.image === "blood"
+                            ? "bg-rose-500/10 text-rose-500"
+                            : project.image === "intern-ai"
+                            ? "bg-purple-500/10 text-purple-500"
+                            : project.image === "case-craft"
+                            ? "bg-orange-500/10 text-orange-500"
+                            : project.image === "velvet-crown"
+                            ? "bg-amber-500/10 text-amber-600 dark:text-amber-500"
+                            : project.image === "career-launch"
+                            ? "bg-indigo-500/10 text-indigo-500"
+                            : "bg-blue-500/10 text-blue-500"
+                        }`}>
+                          {project.image === "plantation"
+                            ? "Web & Ecology"
+                            : project.image === "blood"
+                            ? "Web & Healthcare"
+                            : project.image === "intern-ai"
+                            ? "AI / ML Internship"
+                            : project.image === "case-craft"
+                            ? "Interactive & Graphic"
+                            : project.image === "velvet-crown"
+                            ? "Accessories & E-Commerce"
+                            : project.image === "career-launch"
+                            ? "Online Job Application"
+                            : "IoT & Embedded"}
+                        </span>
+                        <h4 className={`font-sans font-bold text-lg sm:text-xl tracking-tight leading-snug group-hover:text-blue-500 transition-colors flex items-center gap-1.5 ${
                           darkMode ? "text-white" : "text-slate-900"
                         }`}>
                           {project.title}
+                          <ExternalLink className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity text-blue-500 shrink-0" />
                         </h4>
                       </div>
                     </div>
@@ -305,99 +226,6 @@ export default function Projects({ darkMode }: ProjectsProps) {
                         </motion.div>
                       )}
                     </AnimatePresence>
-
-                    {/* Verification Tray Section */}
-                    <AnimatePresence>
-                      {activeVerifyTray === project.id && (
-                        <motion.div
-                          id={`project-verify-tray-${project.id}`}
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: "auto" }}
-                          exit={{ opacity: 0, height: 0 }}
-                          className="overflow-hidden mb-6"
-                        >
-                          <div className={`p-5 rounded-xl border-2 border-dashed ${
-                            dragOverId === project.id
-                              ? "border-blue-500 bg-blue-50/10"
-                              : darkMode
-                              ? "border-slate-800 bg-slate-900/50 hover:border-slate-700"
-                              : "border-slate-200 bg-slate-100/50 hover:border-slate-300"
-                          } transition-all relative flex flex-col items-center justify-center text-center`}>
-                            
-                            {uploadingId === project.id ? (
-                              <div className="w-full py-4 text-center">
-                                <div className="text-xs font-bold mb-2">Simulating proof verification...</div>
-                                <div className="w-full bg-slate-200 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
-                                  <div 
-                                    className="bg-blue-500 h-full transition-all duration-150" 
-                                    style={{ width: `${uploadProgress}%` }}
-                                  />
-                                </div>
-                                <span className="text-[10px] font-mono text-slate-500 mt-1 block">{uploadProgress}%</span>
-                              </div>
-                            ) : proofs[project.id] ? (
-                              <div className="w-full text-left">
-                                <div className="flex items-center justify-between mb-4 pb-2 border-b border-slate-200 dark:border-slate-800">
-                                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                                    <Check className="w-3.5 h-3.5 text-emerald-500" />
-                                    Active Authenticity Document
-                                  </span>
-                                  <button
-                                    onClick={() => removeProof(project.id)}
-                                    className="p-1 rounded text-rose-500 hover:bg-rose-500/10 transition-colors"
-                                    title="Delete uploaded document"
-                                  >
-                                    <Trash2 className="w-4 h-4" />
-                                  </button>
-                                </div>
-
-                                <div className="flex items-center gap-3 bg-white dark:bg-slate-900 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
-                                  <FileText className="w-8 h-8 text-blue-500 shrink-0" />
-                                  <div className="overflow-hidden min-w-0 flex-1">
-                                    <div className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">{proofs[project.id].fileName}</div>
-                                    <div className="text-[10px] font-mono text-slate-500">{proofs[project.id].fileSize} • Uploaded {proofs[project.id].uploadedAt}</div>
-                                  </div>
-                                </div>
-
-                                {proofs[project.id].dataUrl?.startsWith("data:image/") && (
-                                  <div className="mt-4 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 max-h-48 flex items-center justify-center bg-slate-100 dark:bg-slate-850">
-                                    <img 
-                                      src={proofs[project.id].dataUrl} 
-                                      alt="Proof Preview" 
-                                      className="max-h-48 object-contain"
-                                      referrerPolicy="no-referrer"
-                                    />
-                                  </div>
-                                )}
-                                <div className="mt-4 flex items-center gap-2 text-xs text-slate-500 bg-blue-500/5 p-2 rounded border border-blue-500/10">
-                                  <ShieldCheck className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-                                  <span>Credential matched & checked. State is verified and sealed offline.</span>
-                                </div>
-                              </div>
-                            ) : (
-                              <label className="w-full cursor-pointer flex flex-col items-center p-4">
-                                <input
-                                  type="file"
-                                  className="hidden"
-                                  accept="image/*,application/pdf"
-                                  onChange={(e) => {
-                                    if (e.target.files && e.target.files[0]) {
-                                      handleFileUpload(project.id, e.target.files[0]);
-                                    }
-                                  }}
-                                />
-                                <UploadCloud className="w-8 h-8 text-blue-500 mb-2 transform hover:scale-110 transition-transform" />
-                                <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                                  Drag & drop credential screenshot or PDF, or <span className="text-blue-500 underline">browse</span>
-                                </span>
-                                <span className="text-[10px] text-slate-500 mt-1">Supports PNG, JPG, PDF up to 10MB</span>
-                              </label>
-                            )}
-
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
                   </div>
 
                   {/* Actions Bar */}
@@ -405,7 +233,10 @@ export default function Projects({ darkMode }: ProjectsProps) {
                     <div className="flex items-center gap-4">
                       <button
                         id={`project-expand-btn-${project.id}`}
-                        onClick={() => toggleExpand(project.id)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          toggleExpand(project.id);
+                        }}
                         className={`inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider transition-all hover:text-blue-500 ${
                           darkMode ? "text-slate-400" : "text-slate-600"
                         }`}
@@ -422,17 +253,6 @@ export default function Projects({ darkMode }: ProjectsProps) {
                           </>
                         )}
                       </button>
-
-                      <button
-                        id={`project-verify-btn-${project.id}`}
-                        onClick={() => toggleVerifyTray(project.id)}
-                        className={`inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider transition-all hover:text-blue-500 ${
-                          activeVerifyTray === project.id ? "text-blue-500" : darkMode ? "text-slate-400" : "text-slate-600"
-                        }`}
-                      >
-                        <UploadCloud className="w-4 h-4 text-indigo-500" />
-                        {proofs[project.id] ? "Manage Proof" : "Verify Integrity"}
-                      </button>
                     </div>
 
                     <div className="flex items-center space-x-3" id={`projects-out-links-${project.id}`}>
@@ -442,6 +262,7 @@ export default function Projects({ darkMode }: ProjectsProps) {
                           id={`project-github-link-${project.id}`}
                           target="_blank"
                           rel="noreferrer"
+                          onClick={(e) => e.stopPropagation()}
                           className={`p-2 rounded-lg transition-all ${
                             darkMode
                               ? "bg-slate-900 border border-slate-800 hover:bg-slate-800 text-slate-300 hover:text-white"

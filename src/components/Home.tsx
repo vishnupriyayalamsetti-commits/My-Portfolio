@@ -1,15 +1,51 @@
-import React from "react";
+import React, { useState } from "react";
 import { motion } from "motion/react";
-import { Github, Linkedin, Mail, ArrowRight, Download, Sparkles, Cpu, Code } from "lucide-react";
+import { Github, Linkedin, Mail, ArrowRight, Download, Sparkles, Cpu, Code, Camera, Trash2 } from "lucide-react";
 import { personalInfo } from "../data";
 // @ts-ignore
-import profilePhoto from "../assets/images/profile_photo_1781515292622.jpg";
+import profilePhoto from "../assets/images/profile_photo_clear_1781584593928.jpg";
 
 interface HomeProps {
   darkMode: boolean;
 }
 
 export default function Home({ darkMode }: HomeProps) {
+  const [customPhoto, setCustomPhoto] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem("custom_profile_photo");
+    } catch {
+      return null;
+    }
+  });
+
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const dataUrl = event.target?.result as string;
+      setCustomPhoto(dataUrl);
+      try {
+        localStorage.setItem("custom_profile_photo", dataUrl);
+      } catch (err) {
+        console.warn("Storage quota exceeded", err);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleResetPhoto = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    e.preventDefault();
+    setCustomPhoto(null);
+    try {
+      localStorage.removeItem("custom_profile_photo");
+    } catch (err) {
+      console.warn("Error removing custom photo", err);
+    }
+  };
+
   const handleScrollToContact = () => {
     const contactElem = document.getElementById("contact");
     if (contactElem) {
@@ -219,14 +255,38 @@ export default function Home({ darkMode }: HomeProps) {
               <div className={`absolute inset-3 rounded-[30%/45%] overflow-hidden flex flex-col items-center justify-center p-6 text-center ${
                 darkMode ? "bg-slate-900" : "bg-white"
               }`} id="avatar-cropped-frame">
-                {/* Visual Avatar with beautiful generated profile photo */}
-                <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-full overflow-hidden mb-4 border-2 border-indigo-200 shadow-md transform hover:scale-105 transition-transform flex-shrink-0 bg-slate-100">
+                {/* Visual Avatar with beautiful generated profile photo or custom uploaded photo */}
+                <div className="relative group w-24 h-24 sm:w-32 sm:h-32 rounded-full overflow-hidden mb-4 border-2 border-indigo-200 shadow-md transform hover:scale-105 transition-transform flex-shrink-0 bg-slate-100 cursor-pointer">
                   <img
-                    src={profilePhoto}
+                    src={customPhoto || profilePhoto}
                     alt="Vishnu Priya Yalamsetti"
                     className="w-full h-full object-cover"
                     referrerPolicy="no-referrer"
                   />
+                  
+                  {/* Photo Edit Overlay */}
+                  <label className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col items-center justify-center cursor-pointer text-white">
+                    <Camera className="w-5 h-5 sm:w-6 sm:h-6 mb-1 text-slate-200 animate-pulse" />
+                    <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-100">Upload New</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handlePhotoUpload}
+                      className="hidden"
+                    />
+                  </label>
+
+                  {/* Reset/Discard Photo Button (if custom photo is present) */}
+                  {customPhoto && (
+                    <button
+                      type="button"
+                      onClick={handleResetPhoto}
+                      title="Reset to original photo"
+                      className="absolute bottom-1 right-1 p-1 bg-rose-600 hover:bg-rose-700 text-white rounded-full shadow transition-colors z-20"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                 </div>
                 <h4 className={`font-sans font-bold text-base sm:text-lg tracking-tight mb-1 ${
                   darkMode ? "text-white" : "text-slate-900"
